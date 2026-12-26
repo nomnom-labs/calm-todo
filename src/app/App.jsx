@@ -1,14 +1,22 @@
+import { useCallback, useState } from "react";
+
+import Backlog from "../components/backlog/Backlog";
 import Calendar from "../components/calendar/Calendar";
 import Header from "../components/layout/Header";
 
 function App() {
+  const [isBacklogOpen, setIsBacklogOpen] = useState(false);
+  const closeBacklog = useCallback(() => setIsBacklogOpen(false), []);
+
   return (
     <>
-      <Header />
+      <Header onOpenBacklog={() => setIsBacklogOpen(true)} />
 
       <main className="main-container">
         <Calendar />
       </main>
+
+      {isBacklogOpen && <Backlog onClose={closeBacklog} />}
 
       <style>
         @import

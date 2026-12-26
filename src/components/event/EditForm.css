@@ -1,0 +1,101 @@
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+}
+
+.edit-form__header,
+.edit-form__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.edit-form label,
+.edit-form fieldset {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: none;
+}
+
+.edit-form legend {
+  margin-bottom: 4px;
+}
+
+.edit-form input:not([type="checkbox"]),
+.edit-form select,
+.edit-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--text-color);
+  background: var(--panel-bg);
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius-sm);
+}
+
+.edit-form textarea {
+  resize: vertical;
+}
+
+.edit-form__columns {
+  display: flex;
+  gap: 12px;
+}
+
+.edit-form__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.edit-form__pill {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--badge-text);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.edit-form__pill.active {
+  border-color: var(--border-color);
+}
+
+.edit-form .edit-form__check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.edit-form__check input {
+  width: 18px;
+  height: 18px;
+}
+
+.edit-form__hint {
+  margin-top: -8px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.edit-form__error,
+.edit-form .edit-form__delete {
+  font-size: 0.875rem;
+  color: var(--danger);
+}
+
+.edit-form .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

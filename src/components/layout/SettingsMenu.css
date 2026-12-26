@@ -1,0 +1,39 @@
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings-row input {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  appearance: none;
+  background: var(--accent-gray);
+  border: 2px solid var(--border-color);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.settings-row input::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: var(--text-color);
+  border-radius: 50%;
+  transition: transform 0.15s ease;
+}
+
+.settings-row input:checked {
+  background: var(--accent-green);
+}
+
+.settings-row input:checked::before {
+  transform: translateX(20px);
+}

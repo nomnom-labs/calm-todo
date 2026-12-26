@@ -1,63 +1,75 @@
+import { useState } from "react";
+
 import CalendarHeader from "./CalendarHeader";
 import CalendarGrid from "./CalendarGrid";
 import EventEditModal from "../event/EventEditModal";
 import EventModal from "../event/EventModal";
 import EventSelectionList from "../event/EventSelectionList";
-import { useState } from "react";
+import { INBOX_TITLE } from "../../features/sessions/sessionService";
+import { useSessionStore } from "../../features/sessions/sessionStore";
 import "./Calendar.css";
 
-import { useSessionStore } from "../../features/sessions/sessionStore";
-
 export default function Calendar() {
- const { sessions, activeSession, setActiveSession, updateSession, updateEvent } = useSessionStore();
- const [activeEvent, setActiveEvent] = useState(null);
- const [isEventSelectionOpen, setIsEventSelectionOpen] = useState(false);
+  const {
+    sessions,
+    activeSession,
+    setActiveSession,
+    editingItemId,
+    setEditingItemId,
+    updateSession,
+    updateEvent,
+    error,
+    setError,
+  } = useSessionStore();
+  const [isEventSelectionOpen, setIsEventSelectionOpen] = useState(false);
 
- const handleCompletionUpdate = async () => {
-  if (activeSession) {
-     await updateSession(activeSession.id, { completed: !activeSession.completed });
-   }
- }
+  const backlogSession = sessions.find(
+    (session) => session.title === INBOX_TITLE,
+  );
 
- const handleTitleUpdate = async (newTitle) => {
-  if (activeSession) {
-     await updateSession(activeSession.id, { title: newTitle });
-   }
- }
+  // The item being edited, wherever it lives (a session or the backlog)
+  const editingSession = sessions.find((session) =>
+    session.session_events?.some((event) => event.id === editingItemId),
+  );
+  const editingItem = editingSession?.session_events.find(
+    (event) => event.id === editingItemId,
+  );
 
- const handleEventDeletion = async (eventId) => {
-  const backlogSession = sessions.find((session) => session.title === "Inbox (Unplanned)");
-  if (!activeSession || !backlogSession) { return; }
-  const deletedEvent = activeSession.session_events?.find((event) => event.id === eventId);
-  await updateEvent(eventId, {session_id: backlogSession.id,});
-};
+  const handleCompletionUpdate = async () => {
+    await updateSession(activeSession.id, {
+      completed: !activeSession.completed,
+    });
+  };
 
-const handleEventInsertion = async (eventId) => {
-  const backlogSession = sessions.find((session) => session.title === "Inbox (Unplanned)");
-  if (!activeSession || !backlogSession) { return; }
-  const insertedEvent = backlogSession.session_events?.find((event) => event.id === eventId);
-  await updateEvent(eventId, {session_id: activeSession.id,});
-}
+  const handleEventDeletion = async (eventId) => {
+    if (!backlogSession) return;
+    await updateEvent(eventId, { session_id: backlogSession.id });
+  };
 
-const handleEventUpdate = async (eventId, updates) => {
-  await updateEvent(eventId, updates);
-}
+  const handleEventInsertion = async (eventId) => {
+    await updateEvent(eventId, {
+      session_id: activeSession.id,
+      event_date: activeSession.allocated_date,
+    });
+  };
 
-const handleEventEditModalOpen = (event) => {
-  setActiveEvent(event);
-}
+  const handleSessionClose = () => {
+    setActiveSession(null);
+    setIsEventSelectionOpen(false);
+  };
 
- const handleEventSelectionOpen = () => {
-   setIsEventSelectionOpen(true);
- }
-
- const handleEventSelectionClose = () => {
-   setIsEventSelectionOpen(false);
- }
- 
   return (
     <section className="calendar-section">
       <CalendarHeader />
+
+      {error && (
+        <div className="calendar-error" role="alert">
+          {error}
+          <button className="btn-subtle" onClick={() => setError(null)}>
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <div className="calendar-table-wrapper">
         <CalendarGrid />
@@ -65,37 +77,35 @@ const handleEventEditModalOpen = (event) => {
 
       {activeSession && (
         <div className="event-modal__wrapper">
-            <EventModal
-                session={activeSession}
-                onCompletionUpdate={handleCompletionUpdate}
-                onClose={() => setActiveSession(null)}
-                onSelectionOpen={handleEventSelectionOpen}
-                onEditOpen={handleEventEditModalOpen}
-                onEventDeletion={handleEventDeletion}
-                onTitleUpdate={handleTitleUpdate}
-            />
+          <EventModal
+            key={activeSession.id}
+            session={activeSession}
+            onCompletionUpdate={handleCompletionUpdate}
+            onClose={handleSessionClose}
+            onSelectionOpen={() => setIsEventSelectionOpen(true)}
+            onEventDeletion={handleEventDeletion}
+          />
         </div>
       )}
 
-      {
-        activeEvent && (
-          <div className="event-modal__wrapper event-modal__wrapper-small">
-              < EventEditModal
-                  event={activeEvent}
-                  onEventUpdate={handleEventUpdate}
-                  onEditClose={() => setActiveEvent(null)}
-              />
-          </div>
-        )
-      }
-
-      {isEventSelectionOpen && (
+      {activeSession && isEventSelectionOpen && (
         <div className="event-modal__wrapper event-modal__wrapper-small">
-            <EventSelectionList 
-            session={sessions.find((session) => session.title === "Inbox (Unplanned)")?.session_events || []} 
-            onSelectionClose={handleEventSelectionClose} 
+          <EventSelectionList
+            session={backlogSession?.session_events ?? []}
+            onSelectionClose={() => setIsEventSelectionOpen(false)}
             onEventInsertion={handleEventInsertion}
-            />
+          />
+        </div>
+      )}
+
+      {editingItem && (
+        <div className="event-modal__wrapper event-modal__wrapper-small">
+          <EventEditModal
+            key={editingItem.id}
+            event={editingItem}
+            session={editingSession}
+            onEditClose={() => setEditingItemId(null)}
+          />
         </div>
       )}
     </section>

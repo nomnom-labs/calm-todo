@@ -49,3 +49,41 @@
   align-items: center;
   gap: 8px;
 }
+
+.header-menu {
+  position: relative;
+}
+
+/* Keep popups above an open event modal */
+.site-header:has(.header-popup) {
+  z-index: 1100;
+}
+
+.header-popup {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(300px, calc(100vw - 100px));
+  padding: 16px;
+  background: var(--panel-bg);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+@media (max-width: 640px) {
+  .site-header {
+    padding: 12px;
+  }
+
+  /* Anchor popups to the header so they stay on screen */
+  .header-menu {
+    position: static;
+  }
+
+  .header-popup {
+    top: calc(100% + 6px);
+    right: 12px;
+    width: min(300px, calc(100vw - 24px));
+  }
+}

@@ -1,4 +1,11 @@
+import { addWeeks } from "date-fns";
 import { create } from "zustand";
+
+function shiftDate({ currentDate, view }, amount) {
+  return view === "week"
+    ? addWeeks(currentDate, amount)
+    : new Date(currentDate.getFullYear(), currentDate.getMonth() + amount, 1);
+}
 
 export const useCalendarStore = create((set) => ({
   currentDate: new Date(),
@@ -6,23 +13,9 @@ export const useCalendarStore = create((set) => ({
 
   setView: (view) => set({ view }),
 
-  nextMonth: () =>
-    set((state) => ({
-      currentDate: new Date(
-        state.currentDate.getFullYear(),
-        state.currentDate.getMonth() + 1,
-        1,
-      ),
-    })),
-
-  prevMonth: () =>
-    set((state) => ({
-      currentDate: new Date(
-        state.currentDate.getFullYear(),
-        state.currentDate.getMonth() - 1,
-        1,
-      ),
-    })),
+  // Move one month or one week, depending on the view
+  next: () => set((state) => ({ currentDate: shiftDate(state, 1) })),
+  prev: () => set((state) => ({ currentDate: shiftDate(state, -1) })),
 
   today: () =>
     set({

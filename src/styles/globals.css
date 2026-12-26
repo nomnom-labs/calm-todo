@@ -21,6 +21,7 @@
   --accent-orange: #fed7aa;
   --accent-rose: #fecdd3;
   --accent-gray: #eef0f4;
+  --danger: #dc2626;
   --badge-text: #000000;
 
   --accent-primary: #111827;
@@ -31,6 +32,8 @@
 
 /* Dark Mode Variables */
 body.dark-mode {
+  /* Dark native controls: date pickers, dropdowns, scrollbars */
+  color-scheme: dark;
   --bg-color: #121214;
   --panel-bg: #1e1e24;
   --text-color: #f3f4f6;
@@ -48,6 +51,8 @@ body.dark-mode {
   --accent-purple: #581c87;
   --accent-orange: #7c2d12;
   --accent-rose: #881337;
+  --accent-gray: #374151;
+  --danger: #f87171;
   --badge-text: #f3f4f6;
 }
 
@@ -203,4 +208,10 @@ body.dark-mode .btn-primary {
   max-width: 1400px;
   margin: 0 auto;
   padding: 20px;
+}
+
+@media (max-width: 640px) {
+  .main-container {
+    padding: 12px 8px;
+  }
 }

@@ -1,0 +1,76 @@
+.create-popup__types {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 12px;
+  background: var(--bg-color);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.create-popup__type {
+  flex: 1;
+  padding: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-color);
+  background: transparent;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.create-popup__type.active {
+  color: var(--badge-text);
+  background: var(--accent-yellow);
+  border-color: var(--border-color);
+}
+
+.create-popup__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.create-popup__form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.create-popup__form input {
+  width: 100%;
+  padding: 6px 10px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--text-color);
+  background: var(--panel-bg);
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius-sm);
+}
+
+.create-popup__form .btn {
+  justify-content: center;
+}
+
+.create-popup__form .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.create-popup__message {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.create-popup__message:empty {
+  display: none;
+}
+
+.create-popup__message.error {
+  color: var(--danger);
+}

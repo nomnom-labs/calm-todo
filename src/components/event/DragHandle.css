@@ -1,0 +1,16 @@
+.drag-handle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 32px;
+  color: var(--text-muted);
+  cursor: grab;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.drag-handle:hover {
+  color: var(--text-color);
+}

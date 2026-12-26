@@ -1,5 +1,8 @@
 import { supabase } from "../../services/supabase";
 
+// Undated session that holds the backlog of unassigned items
+export const INBOX_TITLE = "Inbox (Unplanned)";
+
 // Get sessions with their events
 
 export async function getSessions() {
@@ -12,6 +15,7 @@ export async function getSessions() {
                 id,
                 title,
                 category,
+                event_date,
                 event_time,
                 duration_mins,
                 location,
@@ -33,6 +37,40 @@ export async function createSession(session) {
   const { data, error } = await supabase
     .from("todo_sessions")
     .insert(session)
+    .select()
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+}
+
+// Looks in the database rather than local state, so an inbox that has not been
+// loaded yet is never duplicated
+export async function getOrCreateInbox() {
+  const { data, error } = await supabase
+    .from("todo_sessions")
+    .select("*, session_events (*)")
+    .eq("title", INBOX_TITLE)
+    .order("created_at")
+    .limit(1);
+
+  if (error) {
+    throw error;
+  }
+
+  return (
+    data[0] ??
+    createSession({ title: INBOX_TITLE, rank: 9999, allocated_date: null })
+  );
+}
+
+export async function createEvent(event) {
+  const { data, error } = await supabase
+    .from("session_events")
+    .insert(event)
     .select()
     .single();
 
@@ -71,6 +109,14 @@ export async function updateEvent(id, updates) {
   }
 
   return data;
+}
+
+export async function deleteEvent(id) {
+  const { error } = await supabase.from("session_events").delete().eq("id", id);
+
+  if (error) {
+    throw error;
+  }
 }
 
 export async function deleteSession(id) {

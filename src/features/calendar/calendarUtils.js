@@ -6,6 +6,13 @@ import {
   eachDayOfInterval,
 } from "date-fns";
 
+export function getWeekDays(date) {
+  return eachDayOfInterval({
+    start: startOfWeek(date, { weekStartsOn: 1 }),
+    end: endOfWeek(date, { weekStartsOn: 1 }),
+  });
+}
+
 export function getMonthDays(date) {
   const start = startOfWeek(startOfMonth(date), {
     weekStartsOn: 1,

@@ -31,9 +31,37 @@
 
 .calendar-controls {
   display: flex;
-  gap: 8px;
+  gap: 16px;
   align-items: center;
   flex-wrap: wrap;
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.calendar-nav__btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.calendar-nav__btn:hover {
+  color: var(--text-color);
+  background: var(--accent-gray);
 }
 
 .view-controls {
@@ -133,6 +161,11 @@
   color: var(--bg-color);
 }
 
+/* Only shown when the week view is stacked in rows */
+.day-weekday {
+  display: none;
+}
+
 /* Day Events Container inside Calendar Cell */
 .day-events {
   display: flex;
@@ -151,23 +184,229 @@
   border-radius: 3px;
 }
 
+.calendar-error {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  font-size: 0.875rem;
+  color: var(--badge-text);
+  background: var(--accent-rose);
+  border-radius: var(--radius-sm);
+}
+
+.day-session {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 3px;
+}
+
+/* Items listed under their session in week view */
+.day-item {
+  padding: 2px 6px;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  text-align: left;
+  color: var(--text-color);
+  background: transparent;
+  border: none;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
+  overflow-wrap: anywhere;
+}
+
+.day-item:hover {
+  background: var(--accent-gray);
+}
+
+.day-item.completed {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.day-item__time {
+  font-weight: 700;
+}
+
+/* Week view: one tall row, so days can show all their sessions */
+.week-view .calendar-day {
+  min-height: 420px;
+}
+
+.week-view .day-events {
+  max-height: none;
+}
+
 .event-modal__wrapper {
     position: fixed;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
 
-    width: 70vw;
+    width: min(70vw, 800px);
     min-height: 50vh;
 
     border: 2px solid var(--border-color);
     border-radius: var(--radius-sm);
-    background: white;
+    background: var(--panel-bg);
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    /* Dims everything behind the modal */
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.35);
 
     z-index: 1000;
 }
 
 .event-modal__wrapper-small {
-    width: 50vw;
+    width: min(70vw, 560px);
     min-height: 20vh;
+}
+
+@media (max-width: 640px) {
+  .calendar-section {
+    padding: 12px 8px;
+  }
+
+  .calendar-header h2 {
+    font-size: 1.15rem;
+  }
+
+  .calendar-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .calendar-nav__btn {
+    min-width: 40px;
+    height: 40px;
+  }
+
+  .view-btn {
+    padding: 8px 12px;
+  }
+
+  /* Month view: compact cells that still fit seven across */
+  .calendar-weekdays {
+    gap: 3px;
+    font-size: 0.65rem;
+  }
+
+  .calendar-grid {
+    gap: 3px;
+  }
+
+  .calendar-day {
+    min-height: 84px;
+    padding: 3px;
+    border-width: 1.5px;
+    border-radius: var(--radius-sm);
+  }
+
+  .calendar-day.today {
+    border-width: 2px;
+  }
+
+  .day-number {
+    width: 20px;
+    height: 20px;
+    margin-bottom: 2px;
+    font-size: 0.75rem;
+  }
+
+  .day-events {
+    gap: 2px;
+  }
+
+  .day-events .event-chip {
+    flex-shrink: 0;
+    padding: 1px 3px;
+    font-size: 0.6rem;
+    border-width: 1px;
+    border-radius: 3px;
+  }
+
+  .day-events .event-chip__title {
+    text-overflow: clip;
+  }
+
+  .event-chip__count {
+    display: none;
+  }
+
+  /* Week view: one row per day */
+  .week-view .calendar-weekdays {
+    display: none;
+  }
+
+  .week-view .calendar-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .week-view .calendar-day {
+    flex-direction: row;
+    gap: 10px;
+    min-height: 60px;
+    padding: 8px;
+  }
+
+  .week-view .day-heading {
+    display: flex;
+    flex: 0 0 40px;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .week-view .day-weekday {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .week-view .day-number {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 0;
+    font-size: 0.9rem;
+  }
+
+  .week-view .day-events {
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+    justify-content: center;
+  }
+
+  .week-view .day-events .event-chip {
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    border-width: 1.5px;
+    border-radius: var(--radius-sm);
+  }
+
+  .week-view .event-chip__title {
+    text-overflow: ellipsis;
+  }
+
+  .week-view .event-chip__count {
+    display: inline;
+  }
+
+  .week-view .day-item {
+    padding: 6px 8px;
+    font-size: 0.85rem;
+  }
+
+  .event-modal__wrapper {
+    width: calc(100vw - 24px);
+  }
 }

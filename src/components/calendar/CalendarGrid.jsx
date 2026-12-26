@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import { useCalendarStore } from "../../features/calendar/calendarStore";
-import { getMonthDays } from "../../features/calendar/calendarUtils";
+import { getMonthDays, getWeekDays } from "../../features/calendar/calendarUtils";
 
 import { getSessions } from "../../features/sessions/sessionService";
 import { useSessionStore } from "../../features/sessions/sessionStore";
@@ -10,6 +10,7 @@ import DayCell from "./DayCell";
 
 export default function CalendarGrid() {
   const currentDate = useCalendarStore((s) => s.currentDate);
+  const view = useCalendarStore((s) => s.view);
 
   const sessions = useSessionStore((s) => s.sessions);
   const setSessions = useSessionStore((s) => s.setSessions);
@@ -35,10 +36,11 @@ export default function CalendarGrid() {
     loadSessions();
   }, [setSessions]);
 
-  const days = getMonthDays(currentDate);
+  const days =
+    view === "week" ? getWeekDays(currentDate) : getMonthDays(currentDate);
 
   return (
-    <>
+    <div className={`calendar-body ${view === "week" ? "week-view" : ""}`}>
       <div className="calendar-weekdays">
         {["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"].map((day) => (
           <div key={day}>{day}</div>
@@ -47,9 +49,15 @@ export default function CalendarGrid() {
 
       <div className="calendar-grid">
         {days.map((day) => (
-          <DayCell key={day.toISOString()} day={day} sessions={sessions} />
+          <DayCell
+            key={day.toISOString()}
+            day={day}
+            sessions={sessions}
+            month={view === "week" ? undefined : currentDate}
+            showItems={view === "week"}
+          />
         ))}
       </div>
-    </>
+    </div>
   );
 }

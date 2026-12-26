@@ -1,12 +1,19 @@
 import { create } from "zustand";
 import { 
+  INBOX_TITLE,
+  createEvent as createEventService,
+  createSession as createSessionService,
+  deleteEvent as deleteEventService,
+  getOrCreateInbox,
   updateSession as updateSessionService,
   updateEvent as updateEventService,
 } from "./sessionService";
 
-export const useSessionStore = create((set) => ({
+export const useSessionStore = create((set, get) => ({
   sessions: [],
   activeSession: null,
+  editingItemId: null,
+  dragging: null,
   loading: false,
   error: null,
 
@@ -29,6 +36,44 @@ export const useSessionStore = create((set) => ({
     set((state) => ({
       sessions: [...state.sessions, session],
     })),
+
+  createSession: async (session) => {
+    const created = await createSessionService(session);
+    const newSession = { ...created, session_events: [] };
+
+    get().addSession(newSession);
+
+    return newSession;
+  },
+
+  // Adds an item to the backlog, creating the inbox session if needed
+  createItem: async (item) => {
+    let inbox = get().sessions.find((session) => session.title === INBOX_TITLE);
+
+    if (!inbox) {
+      inbox = await getOrCreateInbox();
+    }
+
+    const newItem = await createEventService({ ...item, session_id: inbox.id });
+
+    set((state) => {
+      const isLoaded = state.sessions.some((session) => session.id === inbox.id);
+      const sessions = isLoaded ? state.sessions : [...state.sessions, inbox];
+
+      return {
+        sessions: sessions.map((session) =>
+          session.id === inbox.id
+            ? {
+                ...session,
+                session_events: [...(session.session_events ?? []), newItem],
+              }
+            : session,
+        ),
+      };
+    });
+
+    return newItem;
+  },
 
   updateSession: async (id, updates) => {
       const updatedSession = await updateSessionService(id, updates);
@@ -60,6 +105,19 @@ export const useSessionStore = create((set) => ({
 
   set((state) => {
     const updatedSessions = state.sessions.map((session) => {
+      // Same session: update in place so the item keeps its position
+      if (
+        session.id === updatedEvent.session_id &&
+        session.session_events?.some((event) => event.id === id)
+      ) {
+        return {
+          ...session,
+          session_events: session.session_events.map((event) =>
+            event.id === id ? updatedEvent : event
+          ),
+        };
+      }
+
       // Remove the event from this session
       const remainingEvents =
         session.session_events?.filter(
@@ -99,6 +157,32 @@ export const useSessionStore = create((set) => ({
 
   return updatedEvent;
 },
+
+    deleteEvent: async (id) => {
+      await deleteEventService(id);
+
+      const withoutEvent = (session) => ({
+        ...session,
+        session_events: session.session_events?.filter(
+          (event) => event.id !== id
+        ),
+      });
+
+      set((state) => ({
+        sessions: state.sessions.map(withoutEvent),
+        activeSession: state.activeSession && withoutEvent(state.activeSession),
+      }));
+    },
+
+    setDragging: (dragging) =>
+      set({
+        dragging,
+      }),
+
+    setEditingItemId: (id) =>
+      set({
+        editingItemId: id,
+      }),
 
     deleteSession: (id) =>
       set((state) => ({

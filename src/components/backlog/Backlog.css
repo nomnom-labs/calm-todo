@@ -1,0 +1,141 @@
+/* Covers the page, but stays below the event modals */
+.backlog {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  overflow-y: auto;
+  background: var(--bg-color);
+}
+
+/* Reveal the calendar as a drop target. The element has to stay in the page,
+   since removing the source of a drag cancels it. */
+.backlog.dragging {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.backlog__hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.backlog__inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+.backlog__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.backlog-group {
+  margin-bottom: 12px;
+  background: var(--panel-bg);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.backlog-group__heading {
+  display: flex;
+  align-items: center;
+  background: var(--panel-bg);
+  border-radius: var(--radius-md);
+}
+
+.backlog-group__heading .drag-handle {
+  margin-left: 8px;
+}
+
+.backlog-group__toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: left;
+  color: var(--text-color);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.backlog-group__title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.backlog-group__count {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.backlog-group__content {
+  padding: 0 16px 16px;
+}
+
+.backlog-group__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.backlog-group__schedule {
+  display: flex;
+  gap: 8px;
+}
+
+.backlog-group__schedule input {
+  padding: 4px 8px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--text-color);
+  background: var(--panel-bg);
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius-sm);
+}
+
+.backlog-group__actions .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.backlog-group__error {
+  width: 100%;
+  font-size: 0.8rem;
+  color: var(--danger);
+}
+
+.backlog-group__empty {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.backlog-group__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+}
+
+.backlog-group__title.completed {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+@media (max-width: 640px) {
+  .backlog__inner {
+    padding: 12px 12px 32px;
+  }
+}
